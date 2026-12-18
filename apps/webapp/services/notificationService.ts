@@ -264,7 +264,9 @@ export function subscribeToNotifications(
   conjuntoId: string,
   onNewNotification: (notification: any) => void
 ) {
-  const channel = supabase.channel(`notifications:${conjuntoId}`);
+  const channel = supabase.channel(
+    `notifications:${conjuntoId}:sub:${Date.now()}:${Math.random().toString(36).slice(2, 7)}`
+  );
 
   channel
     .on('postgres_changes', {

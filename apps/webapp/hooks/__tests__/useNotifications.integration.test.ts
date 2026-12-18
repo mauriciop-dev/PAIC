@@ -114,7 +114,7 @@ describe('useNotifications', () => {
 
     renderHook(() => useNotifications('c1'));
 
-    expect(mockChannel).toHaveBeenCalledWith('notifications:c1');
+    expect(mockChannel).toHaveBeenCalledWith(expect.stringMatching(/^notifications:c1:/));
     expect(mockFrom).toHaveBeenCalled();
   });
 

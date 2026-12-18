@@ -3,7 +3,7 @@
  * Archivo: apps/webapp/hooks/useNotifications.ts
  */
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, useId } from 'react';
 import { supabase } from '../services/supabaseClient';
 import {
   NotificationType,
@@ -52,6 +52,7 @@ export function useNotifications(
   const [error, setError] = useState<string | null>(null);
 
   const channelRef = useRef<any>(null);
+  const instanceId = useId();
 
   // Cargar notificaciones no leídas desde la base de datos
   const loadNotifications = useCallback(async () => {
@@ -128,8 +129,8 @@ export function useNotifications(
     // Cargar notificaciones al montar
     void loadNotifications();
 
-    // Crear canal de Supabase Realtime
-    const channelName = `notifications:${conjuntoId}`;
+    // Crear canal de Supabase Realtime único por instancia para evitar colisiones entre componentes
+    const channelName = `notifications:${conjuntoId}:${instanceId}`;
     const channel = supabase.channel(channelName);
     channelRef.current = channel;
 
@@ -217,7 +218,7 @@ export function useNotifications(
         channelRef.current = null;
       }
     };
-  }, [conjuntoId, userId, destinatarioRol, loadNotifications, updateAppBadge]);
+  }, [conjuntoId, userId, destinatarioRol, instanceId, loadNotifications, updateAppBadge]);
 
   // Marcar una notificación individual como leída
   const markAsReadCallback = useCallback(async (notificationId: string) => {
