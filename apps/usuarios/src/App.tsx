@@ -365,6 +365,7 @@ export default function UsuariosApp() {
                                 await supabase.functions.invoke('send-pwa-push', {
                                   body: {
                                     conjuntoId: user.conjuntoId,
+                                    destinatarioRol: 'admin',
                                     title: 'Visita aprobada por residente',
                                     body: `${user.name} (Apto ${user.apt}) aprobó el ingreso de ${v.visitor_name}`,
                                     type: 'porteria',
@@ -401,6 +402,7 @@ export default function UsuariosApp() {
                                 await supabase.functions.invoke('send-pwa-push', {
                                   body: {
                                     conjuntoId: user.conjuntoId,
+                                    destinatarioRol: 'admin',
                                     title: 'Visita rechazada por residente',
                                     body: `${user.name} (Apto ${user.apt}) rechazó el ingreso de ${v.visitor_name}`,
                                     type: 'porteria',
