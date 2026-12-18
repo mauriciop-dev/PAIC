@@ -12,7 +12,7 @@ const router = express.Router();
 
 // Configurar VAPID
 webpush.setVapidDetails(
-  'mailto:admin@paicai.com.co',
+  'mailto:admin@soypaic.com',
   process.env.VAPID_PUBLIC_KEY,
   process.env.VAPID_PRIVATE_KEY
 );

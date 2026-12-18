@@ -30,7 +30,9 @@ const mockRemoveChannel = vi.mocked(supabase.removeChannel);
 function createQueryMock(data: any[] = [], count = 0) {
   const chain: any = {
     select: function () { return chain; },
+    update: function () { return { in: vi.fn().mockResolvedValue({ error: null }), eq: vi.fn().mockReturnThis() }; },
     eq: function () { return chain; },
+    in: function () { return chain; },
     or: function () { return chain; },
     order: function () { return chain; },
     limit: function () { return Promise.resolve({ data, error: null, count }); },
@@ -41,14 +43,16 @@ function createQueryMock(data: any[] = [], count = 0) {
 
 /**
  * Crea un mock para canal Realtime:
- * channel().on().on().subscribe()
+ * channel().on().subscribe()
  */
 function createChannelMock() {
   const channelObj: any = {
-    on: function () { return channelObj; },
+    on: vi.fn(),
     send: vi.fn(),
     subscribe: vi.fn(),
   };
+  channelObj.on.mockImplementation(() => channelObj);
+  channelObj.subscribe.mockImplementation(() => channelObj);
   mockChannel.mockReturnValue(channelObj as any);
   return channelObj;
 }
@@ -62,7 +66,7 @@ describe('useNotifications', () => {
     vi.resetAllMocks();
   });
 
-  it('debe cargar notificaciones iniciales y contar por tipo', () => {
+  it('debe cargar notificaciones iniciales y contar por tipo', async () => {
     const notifications = [
       { id: 'n1', conjunto_id: 'c1', user_id: null, tipo: 'comunicado', titulo: 'Com1', cuerpo: 'C1', leido: false, creado_at: '2026-01-01' },
       { id: 'n2', conjunto_id: 'c1', user_id: null, tipo: 'comunicado', titulo: 'Com2', cuerpo: 'C2', leido: false, creado_at: '2026-01-02' },
@@ -71,7 +75,11 @@ describe('useNotifications', () => {
     createQueryMock(notifications, notifications.length);
     createChannelMock();
 
-    const { result } = renderHook(() => useNotifications('c1'));
+    const { result } = renderHook(() => useNotifications('c1', null, 'all'));
+
+    await act(async () => {
+      await new Promise(r => setTimeout(r, 0));
+    });
 
     expect(result.current.loading).toBe(false);
     expect(result.current.notifications).toHaveLength(3);
@@ -80,7 +88,7 @@ describe('useNotifications', () => {
     expect(result.current.getCountForType('comunicado')).toBe(2);
   });
 
-  it('debe filtrar notificaciones por userId cuando se proporciona', () => {
+  it('debe filtrar notificaciones por userId cuando se proporciona', async () => {
     const notifications = [
       { id: 'n1', conjunto_id: 'c1', user_id: null, tipo: 'comunicado', titulo: 'Masiva', cuerpo: '', leido: false, creado_at: '2026-01-01' },
       { id: 'n2', conjunto_id: 'c1', user_id: 'usuario-001', tipo: 'pqr', titulo: 'Personal', cuerpo: '', leido: false, creado_at: '2026-01-02' },
@@ -89,7 +97,11 @@ describe('useNotifications', () => {
     createQueryMock(notifications, notifications.length);
     createChannelMock();
 
-    const { result } = renderHook(() => useNotifications('c1', 'usuario-001'));
+    const { result } = renderHook(() => useNotifications('c1', 'usuario-001', 'all'));
+
+    await act(async () => {
+      await new Promise(r => setTimeout(r, 0));
+    });
 
     expect(result.current.notifications).toHaveLength(2);
     expect(result.current.getCountForType('comunicado')).toBe(1);
@@ -116,16 +128,18 @@ describe('useNotifications', () => {
     expect(mockRemoveChannel).toHaveBeenCalled();
   });
 
-  it('debe actualizar contadores al recibir nueva notificación por Realtime', () => {
+  it('debe actualizar contadores al recibir nueva notificación por Realtime', async () => {
     const channelObj = createChannelMock();
     createQueryMock([], 0);
 
-    const { result } = renderHook(() => useNotifications('c1'));
+    const { result } = renderHook(() => useNotifications('c1', null, 'all'));
 
-    // Obtener el handler de INSERT registrado en mockOn
-    const insertHandler = channelObj.on.mock.calls.find(
-      (call: any) => call?.[0]?.event === 'INSERT'
-    )?.[1];
+    // Obtener el handler de postgres_changes registrado en mockOn
+    const changesHandler = channelObj.on.mock.calls.find(
+      (call: any) => call?.[0] === 'postgres_changes' || call?.[0]?.event === 'INSERT' || call?.[0]?.event === '*'
+    )?.[2] || channelObj.on.mock.calls[0]?.[2];
+
+    expect(changesHandler).toBeDefined();
 
     const insertPayload = {
       eventType: 'INSERT',
@@ -143,7 +157,7 @@ describe('useNotifications', () => {
     };
 
     act(() => {
-      insertHandler(insertPayload);
+      changesHandler(insertPayload);
     });
 
     expect(result.current.getCountForType('reserva')).toBe(1);
@@ -158,7 +172,12 @@ describe('useNotifications', () => {
     createQueryMock(notifications, 1);
     createChannelMock();
 
-    const { result } = renderHook(() => useNotifications('c1'));
+    const { result } = renderHook(() => useNotifications('c1', null, 'all'));
+
+    await act(async () => {
+      await new Promise(r => setTimeout(r, 0));
+    });
+
     expect(result.current.getCountForType('comunicado')).toBe(1);
 
     await act(async () => {

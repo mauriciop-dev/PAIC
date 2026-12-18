@@ -30,6 +30,7 @@ import OnboardingModal from './components/OnboardingModal';
 import DetailedOnboarding from './components/DetailedOnboarding';
 import BottomNav from './components/BottomNav';
 import { useOnboardingProgress } from './hooks/useOnboardingProgress';
+import { useNotifications } from './hooks/useNotifications';
 import { analytics } from './services/analytics';
 import { getPendingPlan, clearPendingPlan } from './components/PlansModal';
 import {
@@ -118,6 +119,35 @@ const AppContent: React.FC = () => {
   const processedPaymentRef = useRef<string | null>(null);
 
   const onboardingProgress = useOnboardingProgress(userProfile?.id || '');
+  const { unreadCounts, markModuleAsRead } = useNotifications(
+    userProfile?.conjuntoId || '',
+    userProfile?.id,
+    'admin'
+  );
+
+  const sidebarBadges = React.useMemo(() => {
+    const pwaTotal = (unreadCounts.pqr || 0) + (unreadCounts.reserva || 0) + (unreadCounts.porteria || 0) + (unreadCounts.comunicado || 0) + (unreadCounts.documento || 0) + (unreadCounts.votacion || 0) + (unreadCounts.directorio || 0);
+    const seguridadTotal = (unreadCounts.porteria || 0) + (unreadCounts.visitante || 0) + (unreadCounts.paquete || 0);
+    return {
+      [Tab.PWA]: pwaTotal,
+      [Tab.CommonAreas]: unreadCounts.reserva || 0,
+      [Tab.Comunicaciones]: unreadCounts.comunicado || 0,
+      [Tab.Archivos]: unreadCounts.documento || 0,
+      [Tab.Seguridad]: seguridadTotal,
+    };
+  }, [unreadCounts]);
+
+  useEffect(() => {
+    if (activeTab === Tab.CommonAreas) {
+      void markModuleAsRead('reserva');
+    } else if (activeTab === Tab.Comunicaciones) {
+      void markModuleAsRead('comunicado');
+    } else if (activeTab === Tab.Archivos) {
+      void markModuleAsRead('documento');
+    } else if (activeTab === Tab.Seguridad) {
+      void markModuleAsRead('porteria');
+    }
+  }, [activeTab, markModuleAsRead]);
   const isReadOnly = isReadOnlyAccount(userProfile, conjuntoInfo, accessClock);
   const showAnimatedButton = userProfile?.role === UserRole.Trial ||
     (userProfile?.role === UserRole.Subscriber && conjuntoInfo?.registrationDate && 
@@ -247,7 +277,7 @@ if (cancelled) return;
             if (profile) {
                     if (!loginTrackedRef.current) {
                       loginTrackedRef.current = true;
-                      if (profile.email !== 'demo@paicai.com.co') {
+                      if (profile.email !== 'demo@soypaic.com') {
                         analytics.trackLogin('google', profile.role);
                       }
                     }
@@ -612,6 +642,7 @@ if (cancelled) return;
             onSupportClick={() => setIsHelpModalOpen(true)}
             onTourClick={handleOpenOnboarding}
             conjuntoName={conjuntoName}
+            badges={sidebarBadges}
           />
         )}
 
@@ -650,6 +681,7 @@ if (cancelled) return;
             onSettingsClick={handleSettingsClick}
             onHelpClick={() => setIsHelpModalOpen(true)}
             onStartTour={() => { analytics.trackOnboarding('started'); setShowOnboardingModal(true); }}
+            badges={sidebarBadges}
           />
         )}
         {isHelpModalOpen && <HelpModal onClose={() => setIsHelpModalOpen(false)} onStartTour={() => { analytics.trackOnboarding('started'); setIsHelpModalOpen(false); setShowOnboardingModal(true); }} />}

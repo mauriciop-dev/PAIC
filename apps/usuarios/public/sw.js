@@ -115,18 +115,23 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(payload.title, payload)
   );
 
-  // Notify app to update badge - enviamos un mensaje para que la app actualice su estado
-  // La aplicación será responsable de mantener el estado correcto de los badges
+  // Notify app to update badge
   self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
     clients.forEach(client => {
+      const msgPayload = { 
+        type: pushType, 
+        title: data.title, 
+        body: data.body,
+        url: data.url || '/',
+        badgeKey: badgeKey
+      };
       client.postMessage({
         type: 'PUSH_RECEIVED',
-        payload: { 
-          type: pushType, 
-          title: data.title, 
-          body: data.body,
-          badgeKey: badgeKey // Para que la app sepa qué tipo de badge actualizar
-        }
+        payload: msgPayload
+      });
+      client.postMessage({
+        type: 'push',
+        payload: msgPayload
       });
     });
   });
@@ -145,11 +150,10 @@ self.addEventListener('notificationclick', (event) => {
     if (event.action === 'close') {
       return;
     }
-    // For 'open' action, fall through to navigation
   }
 
-  // NOTIFICACIÓN: En lugar de siempre abrir la principal, intentamos navegar a la URL específica
-  const targetUrl = data.data?.url || self.location.origin + '/';
+  const notifData = event.notification.data || {};
+  const targetUrl = notifData.url || self.location.origin + '/';
   console.log('[ServiceWorker] Abriendo URL:', targetUrl);
 
   event.waitUntil(
@@ -166,7 +170,6 @@ self.addEventListener('notificationclick', (event) => {
         if (existing) {
           console.log('[ServiceWorker] Enfocando ventana existente');
           existing.focus();
-          // Enviar mensaje para navegar a la URL específica
           existing.postMessage({
             type: 'NAVIGATE_TO',
             url: targetUrl

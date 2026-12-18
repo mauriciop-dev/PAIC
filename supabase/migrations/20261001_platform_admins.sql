@@ -98,11 +98,11 @@ $$;
 -- INSERT INTO public.platform_admins (user_id, email, nombre, rol)
 -- VALUES (
 --     'UUID_DEL_USUARIO_EN_AUTH_USERS',
---     'admin@paicai.com.co',
+--     'admin@soypaic.com',
 --     'Super Admin PAIC',
 --     'superadmin'
 -- );
 
 -- 6. Comentarios
-COMMENT ON TABLE public.platform_admins IS 'Superadministradores globales de la plataforma PAIC - acceso total a admin.paicai.com.co';
+COMMENT ON TABLE public.platform_admins IS 'Superadministradores globales de la plataforma PAIC - acceso total a granhermano.soypaic.com';
 COMMENT ON COLUMN public.platform_admins.permisos IS 'Permisos granulares por módulo: conjuntos, usuarios, suscripciones, metricas, logs, configuracion, agentes, zona_peligro';

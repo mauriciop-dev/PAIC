@@ -11,6 +11,7 @@ interface SidebarProps {
   onSupportClick: () => void;
   onTourClick: () => void;
   conjuntoName?: string;
+  badges?: Record<string, number>;
 }
 
 const allTabs = [
@@ -33,7 +34,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSettingsClick,
   onSupportClick,
   onTourClick,
-  conjuntoName
+  conjuntoName,
+  badges = {}
 }) => {
   const [collapsed, setCollapsed] = useState(false);
 
@@ -108,21 +110,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {visibleTabs.map(tab => {
           const isSelected = activeTab === tab.id;
+          const badgeCount = badges[tab.id] || 0;
           return (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              title={collapsed ? tab.label : undefined}
+              title={collapsed ? `${tab.label}${badgeCount > 0 ? ` (${badgeCount})` : ''}` : undefined}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
                 isSelected
                   ? 'bg-blue-50 text-blue-700 font-semibold shadow-xs'
                   : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
               } ${collapsed ? 'justify-center px-0' : ''}`}
             >
-              <div className={`shrink-0 ${isSelected ? 'text-blue-600' : 'text-slate-400'}`}>
+              <div className={`relative shrink-0 ${isSelected ? 'text-blue-600' : 'text-slate-400'}`}>
                 <Icon name={tab.icon} className="w-5 h-5" />
+                {collapsed && badgeCount > 0 && (
+                  <span className="absolute -top-1 -right-1.5 min-w-[16px] h-4 flex items-center justify-center text-[9px] bg-red-600 text-white font-bold rounded-full px-1 shadow-xs">
+                    {badgeCount > 99 ? '99+' : badgeCount}
+                  </span>
+                )}
               </div>
               {!collapsed && <span className="truncate">{tab.label}</span>}
+              {!collapsed && badgeCount > 0 && (
+                <span className="ml-auto text-xs bg-red-600 text-white rounded-full px-2 py-0.5 font-bold">
+                  {badgeCount > 99 ? '99+' : badgeCount}
+                </span>
+              )}
             </button>
           );
         })}

@@ -103,7 +103,7 @@ export function AdminLogin() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@paicai.com.co"
+              placeholder="admin@soypaic.com"
               required
               autoComplete="email"
               disabled={isLoading || authLoading}

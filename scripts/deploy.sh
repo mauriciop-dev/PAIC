@@ -132,7 +132,7 @@ run_migrations() {
 verify_deployment() {
     log_info "=== Verifying Deployment ==="
     
-    ADMIN_URL="https://admin.paicai.com.co"
+    ADMIN_URL="https://granhermano.soypaic.com"
     
     log_info "Verificando $ADMIN_URL ..."
     

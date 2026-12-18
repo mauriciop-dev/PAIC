@@ -97,7 +97,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl z-30 border border-gray-200 py-1">
                   <div className="p-3 border-b border-gray-100">
                     <p className="font-semibold text-sm text-gray-800 truncate">Documentación PAIC</p>
-                    <p className="text-xs text-gray-500 truncate">docs@paicai.com.co</p>
+                    <p className="text-xs text-gray-500 truncate">docs@soypaic.com</p>
                   </div>
                   <div className="p-1">
                     <button

@@ -83,7 +83,7 @@ serve(async (req) => {
     const webPush = await import('https://esm.sh/web-push@3.6.4');
     
     webPush.setVapidDetails(
-      'mailto:admin@paicai.com.co',
+      'mailto:admin@soypaic.com',
       publicKey,
       privateKey
     );

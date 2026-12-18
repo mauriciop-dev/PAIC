@@ -22,6 +22,7 @@ export interface NotificationData {
   titulo: string;
   cuerpo?: string;
   userId?: string | null;
+  destinatarioRol?: 'admin' | 'resident' | 'all'; // Destinatario: admin de la WebApp o residentes de la PWA
   referenciaRecurso?: string | null; // UUID del recurso relacionado
   tipoRecurso?: NotificationType | null; // Tipo de recurso relacionado
   url?: string;
@@ -36,10 +37,11 @@ export interface PushSubscription {
 }
 
 /**
- * Envía notificación a residentes y administrador
+ * Envía notificación a residentes o administrador
  */
 export async function sendNotification(data: NotificationData): Promise<{ success: boolean; error?: string }> {
   try {
+    const destinatarioRol = data.destinatarioRol || 'resident';
     const { data: notif, error: insertError } = await supabase
       .from('notifications')
       .insert({
@@ -48,6 +50,8 @@ export async function sendNotification(data: NotificationData): Promise<{ succes
         tipo: data.tipo,
         titulo: data.titulo,
         cuerpo: data.cuerpo || '',
+        destinatario_rol: destinatarioRol,
+        url: data.url || '/',
         referencia_recurso: data.referenciaRecurso || null,
         tipo_recurso: data.tipoRecurso || null,
         leido: false,
@@ -70,6 +74,7 @@ export async function sendNotification(data: NotificationData): Promise<{ succes
           tipo: data.tipo,
           titulo: data.titulo,
           cuerpo: data.cuerpo,
+          destinatarioRol: destinatarioRol,
           referenciaRecurso: data.referenciaRecurso,
           tipoRecurso: data.tipoRecurso,
           url: data.url,
@@ -93,57 +98,54 @@ export async function sendNotification(data: NotificationData): Promise<{ succes
  */
 async function sendPushNotifications(data: NotificationData, notificationId: string): Promise<void> {
   try {
-    // Obtener suscripciones push activas
-    const { data: subscriptions, error } = await supabase
-      .from('pwa_push_subscriptions')
-      .select('*')
-      .eq('user_id', data.userId || 'all')
-      .or(`user_id.is.null,user_id.eq.${data.userId}`);
+    // Si el destinatario es admin, notificamos administradores. Si es resident, notificamos residentes.
+    const destinatarioRol = data.destinatarioRol || 'resident';
 
-    if (error || !subscriptions) return;
-
-    // Enviar a cada suscripción
-    for (const sub of subscriptions) {
-      await supabase.functions.invoke('send-pwa-push', {
-        body: {
+    await supabase.functions.invoke('send-pwa-push', {
+      body: {
+        conjuntoId: data.conjuntoId,
+        destinatarioRol: destinatarioRol,
+        title: data.titulo,
+        body: data.cuerpo || '',
+        type: data.tipo,
+        url: data.url || '/',
+        id: notificationId,
+        userIds: data.userId ? [data.userId] : undefined,
+        datos: {
+          notificationId,
+          tipo: data.tipo,
+          destinatarioRol,
+          referenciaRecurso: data.referenciaRecurso,
+          tipoRecurso: data.tipoRecurso,
           conjuntoId: data.conjuntoId,
-          title: data.titulo,
-          body: data.cuerpo || '',
-          type: data.tipo,
-          url: data.url || '/',
-          id: notificationId,
-          userIds: data.userId ? [data.userId] : undefined,
-          subscription: sub.subscription,
-          payload: {
-            title: data.titulo,
-            body: data.cuerpo || '',
-            data: {
-              notificationId,
-              tipo: data.tipo,
-              referenciaRecurso: data.referenciaRecurso,
-              tipoRecurso: data.tipoRecurso,
-              conjuntoId: data.conjuntoId,
-              url: data.url || '/'
-            }
-          }
+          url: data.url || '/'
         }
-      });
-    }
+      }
+    });
   } catch (error) {
     console.error('Error enviando push:', error);
   }
 }
 
 /**
- * Cuenta notificaciones no leídas por tipo
+ * Cuenta notificaciones no leídas por tipo y destinatario
  */
-export async function getUnreadCount(conjuntoId: string, tipo?: NotificationType, userId?: string | null): Promise<number> {
+export async function getUnreadCount(
+  conjuntoId: string, 
+  tipo?: NotificationType, 
+  userId?: string | null,
+  destinatarioRol?: 'admin' | 'resident' | 'all'
+): Promise<number> {
   try {
     let query = supabase
       .from('notifications')
       .select('*', { count: 'exact', head: true })
       .eq('conjunto_id', conjuntoId)
       .eq('leido', false);
+
+    if (destinatarioRol && destinatarioRol !== 'all') {
+      query = query.in('destinatario_rol', [destinatarioRol, 'all']);
+    }
 
     if (userId) {
       query = query.or(`user_id.is.null,user_id.eq.${userId}`);
@@ -164,6 +166,27 @@ export async function getUnreadCount(conjuntoId: string, tipo?: NotificationType
   } catch (error) {
     console.error('Error contando notificaciones:', error);
     return 0;
+  }
+}
+
+/**
+ * Marca como leídas todas las notificaciones no leídas de un módulo
+ */
+export async function markAllAsReadByModule(
+  conjuntoId: string,
+  tipo: NotificationType,
+  destinatarioRol: 'admin' | 'resident' = 'admin'
+): Promise<void> {
+  try {
+    await supabase
+      .from('notifications')
+      .update({ leido: true })
+      .eq('conjunto_id', conjuntoId)
+      .eq('tipo', tipo)
+      .in('destinatario_rol', [destinatarioRol, 'all'])
+      .eq('leido', false);
+  } catch (error) {
+    console.error('Error marcando notificaciones del módulo como leídas:', error);
   }
 }
 
@@ -208,7 +231,7 @@ export async function getRecentNotifications(conjuntoId: string, limit = 50): Pr
 /**
  * Suscribe dispositivo a notificaciones push
  */
-export async function subscribePush(userId: string, subscription: PushSubscription): Promise<boolean> {
+export async function subscribePush(userId: string, subscription: PushSubscription, conjuntoId?: string): Promise<boolean> {
   try {
     const { error } = await supabase
       .from('pwa_push_subscriptions')
@@ -216,6 +239,7 @@ export async function subscribePush(userId: string, subscription: PushSubscripti
         user_id: userId,
         endpoint: subscription.endpoint,
         subscription: subscription,
+        conjunto_id: conjuntoId,
         updated_at: new Date().toISOString()
       }, {
         onConflict: 'endpoint'

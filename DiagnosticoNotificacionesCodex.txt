@@ -1,0 +1,163 @@
+Mauricio, ya encontré algo importante: el problema no parece ser que PAIC necesite otro sistema de notificaciones, sino que tiene varias implementaciones que no están hablando el mismo idioma. Hay piezas funcionales, pero las conexiones entre ellas tienen inconsistencias concretas. Eso encaja con que lleves varios días consiguiendo resultados parciales.
+He revisado archivos del repositorio, el esquema real de Supabase y las funciones Edge desplegadas. Por ahora no he modificado código, datos ni configuración.
+1. Diagnóstico: los problemas principales
+
+1. Hay varios sistemas de notificaciones en paralelo
+En el código aparecen notifications, pwa_admin_notifications, pwa_push_subscriptions y push_subscriptions, además de varios servicios y funciones para enviar push. Algunas piezas parecen corresponder a intentos anteriores o a flujos específicos.
+El riesgo es que un módulo registre una novedad en una tabla y que el badge o el servicio de push esté mirando otra. Tener cinco caminos para hacer lo mismo no equivale a tener cinco veces más fiabilidad.
+
+
+
+
+2. El servicio de notificaciones intenta guardar una columna que no existe
+En apps/webapp/services/notificationService.ts, sendNotification() inserta el campo datos en la tabla notifications.
+Pero en el esquema real de Supabase que consulté, esa tabla contiene id, conjunto_id, user_id, tipo, titulo, cuerpo, leido y creado_at. No tiene la columna datos.
+Por tanto, esa inserción puede fallar antes de que el servicio intente enviar el push. El código captura el error y devuelve success: false, lo que facilita que el problema parezca estar en el teléfono cuando en realidad empezó en la base de datos.
+
+
+
+
+3. El envío de push tiene una incompatibilidad entre frontend y backend
+El servicio notificationService.ts invoca send-pwa-push con un cuerpo que contiene subscription y payload.
+Sin embargo, la función desplegada send-pwa-push espera conjuntoId, title, body y otros campos en el nivel superior. Si recibe el formato anterior, responde que falta conjuntoId.
+Además, la función desplegada tiene la verificación JWT desactivada y admite claves VAPID en el cuerpo de la petición. No conviene mantener ese diseño: la clave privada debe permanecer exclusivamente en el servidor.
+
+
+
+
+4. El registro de la PWA de administrador está mal planteado
+apps/webapp/hooks/usePWAServiceWorker.ts solicita permiso de notificaciones automáticamente al montar el hook, utiliza una clave VAPID escrita directamente en el código y no persiste la suscripción en Supabase.
+Eso puede producir permisos solicitados en un momento inadecuado y suscripciones que existen en el navegador, pero que el backend no conoce. El permiso del navegador y la suscripción registrada en el servidor son dos cosas distintas.
+
+
+
+
+5. Los badges no comparten una fuente de verdad fiable
+Hay más de un componente para los badges. ModuleBadge consulta el contador mediante un intervalo, mientras que ModuleBadgeEnhanced depende de useNotifications.
+Además, useNotifications carga notificaciones sin filtrar inicialmente por destinatario (user_id) y sus contadores se calculan a partir de esa lista. Esto puede mezclar avisos dirigidos a usuarios distintos dentro del mismo conjunto, dependiendo de las políticas de acceso y de cómo se inserten los registros.
+También hay que comprobar cómo se marca una notificación como leída: si se actualiza la fila equivocada o se decrementa el contador sin recalcularlo, el número deja de representar la realidad.
+
+
+
+2. Qué confirma la base de datos
+La inspección del proyecto Supabase devuelve este panorama:
+Recurso	Estado observado	Qué significa
+pwa_push_subscriptions	7 registros	Ya existen suscripciones de dispositivos o navegadores. Es una buena señal, aunque falta validar cuáles siguen vigentes y a qué usuarios corresponden.
+notifications	0 registros	La tabla central existe, pero no contiene notificaciones actualmente.
+pwa_admin_notifications	2 registros	Hay registros en el sistema de avisos para administradores.
+push_subscriptions	0 registros	Existe otra tabla de suscripciones, aparentemente para otro flujo.
+Esto permite descartar una explicación demasiado sencilla: no parece que todo esté fallando porque falte crear la tabla de notificaciones o porque no exista ninguna suscripción push.
+Hay un segundo problema en el Service Worker
+En apps/usuarios/public/sw.js encontré llamadas a self.localStorage para actualizar contadores. Los Service Workers no disponen de localStorage como una página web normal. Esa lógica debe trasladarse a un mecanismo compatible, por ejemplo mensajes hacia la aplicación y contadores calculados desde Supabase.
+También hay que distinguir dos objetivos:
+- Notificación en el teléfono: depende de permisos, suscripción Web Push, envío del servidor y del Service Worker.
+- Badge dentro de PAIC: depende de consultar notificaciones pendientes y actualizar la interfaz. No necesita que el push del teléfono funcione.
+Por eso es perfectamente posible que una notificación aparezca en pantalla, pero el número del módulo no cambie, o al contrario.
+3. Diagnóstico por flujo
+Administrador → residentes
+Comunicados, reservas, PQR, documentos, votaciones y directorio.
+1. La acción del administrador debe guardar primero el recurso correctamente.
+2. Después debe generar un evento de notificación con conjunto, destinatarios, tipo y referencia al recurso.
+3. Ese evento debe actualizar los badges de la PWA y de la WebApp cuando corresponda, y solicitar el envío push a los dispositivos elegibles.
+Falla probable: la inserción de la notificación central falla por la columna datos inexistente, y el envío posterior tampoco coincide con el formato que espera la función Edge.
+
+Residente → administrador
+Nueva PQR o solicitud de reserva.
+1. La PWA debe guardar la solicitud.
+2. Debe generarse un aviso dirigido al administrador del conjunto correspondiente.
+3. El badge de PQR o Reservas debe contar los avisos pendientes del administrador, no los pendientes de los residentes.
+Falla probable: el registro de la solicitud y el registro de notificación están desacoplados, o se escribe en una tabla diferente de la que consulta el badge.
+
+Portería ↔ residente ↔ administrador
+Visitantes, paquetes y aprobaciones de ingreso.
+1. El vigilante registra el visitante o paquete y se notifica al apartamento correcto.
+2. Cuando el residente aprueba o rechaza, se registra el cambio de estado y se notifica a portería.
+3. El administrador recibe un aviso cuando el evento requiere su atención.
+Falla probable: este flujo utiliza lógica propia y una tabla de avisos para administradores distinta de la tabla general. Puede funcionar parcialmente sin cubrir todos los cambios de estado.
+
+Una precisión importante: estos son diagnósticos del código y del esquema disponibles, no una afirmación de que haya reproducido cada fallo en los sitios desplegados. Aún falta ejecutar pruebas controladas de extremo a extremo para confirmar qué rutas concretas ya funcionan.
+4. Plan de implementación recomendado
+Mi recomendación es no seguir agregando llamadas aisladas a los módulos. Primero hay que estabilizar el núcleo y después conectar cada evento. De lo contrario, corregimos un badge y se rompe otro, el deporte favorito de las aplicaciones que crecen a base de parches.
+1
+
+Fase 1. Corregir y unificar la base
+Prioridad máxima
+Antes de modificar pantallas:
+- Definir una tabla central de notificaciones y decidir si se amplía notifications o se adapta otra estructura existente.
+- Resolver la incompatibilidad de datos: añadir una columna mediante una migración si se necesita almacenar la referencia y los metadatos, o eliminar ese campo de las operaciones que no lo requieren.
+- Definir una estructura única para cada aviso: conjunto_id, user_id destinatario, tipo, referencia del recurso, estado de lectura y fecha.
+- Establecer las políticas RLS para que cada residente vea únicamente sus notificaciones y el administrador solo los avisos autorizados de su conjunto.
+- Separar los eventos de negocio de las suscripciones de dispositivos. Una notificación debe poder existir aunque el usuario no haya instalado la PWA.
+Resultado esperado: una operación de prueba puede crear una notificación válida y consultarla desde Supabase sin errores.
+
+
+
+2
+
+Fase 2. Arreglar el canal Web Push
+- Elegir una función Edge como puerta de entrada oficial para enviar push, en lugar de mantener varias versiones que reciben payloads diferentes.
+- Mantener la clave privada VAPID en los secretos de Supabase, nunca en variables VITE_* ni en el navegador.
+- Exigir autenticación y comprobar el rol, el conjunto y los destinatarios en el servidor.
+- Alinear el formato de entrada y salida entre los servicios de React y la función Edge.
+- Validar suscripciones, registrar resultados por destinatario y retirar las que hayan expirado.
+- Corregir el registro de Service Worker y la suscripción del administrador y de los residentes. Pedir permiso solo después de una acción explícita del usuario.
+Resultado esperado: una prueba de envío devuelve cuántos dispositivos recibieron el envío, cuántos fallaron y por qué. No basta con que la función responda HTTP 200.
+
+
+
+3
+
+Fase 3. Crear un sistema único de badges
+- Consolidar ModuleBadge y ModuleBadgeEnhanced en una implementación común.
+- Calcular los pendientes por conjunto + usuario destinatario + módulo, no solamente por conjunto.
+- Utilizar Supabase Realtime para actualizar la interfaz cuando haya una nueva notificación o cambie su estado de lectura.
+- Hacer que abrir o marcar un aviso como leído actualice la fuente de datos y todos los contadores afectados.
+- Corregir la lógica de badge del Service Worker: eliminar localStorage y usar mensajes compatibles con la aplicación o el contador consultado desde la base de datos.
+Resultado esperado: crear una PQR aumenta el badge correspondiente; atenderla lo reduce. El mismo principio se aplica a cada módulo.
+
+
+
+4
+
+Fase 4. Conectar los eventos reales
+Implementar y probar cada flujo después de guardar correctamente el recurso:
+- Administrador: comunicados, reservas, PQR, documentos, votaciones y directorio.
+- Residente: creación de PQR y solicitud de reserva.
+- Portería: registro de visitante o paquete, aprobación o rechazo y cambios de estado.
+- Residente que aprueba un visitante: aviso a portería y actualización del estado correspondiente.
+Cada evento debe incluir una referencia al recurso y una ruta válida para abrirlo. Las notificaciones masivas deben dirigirse a las membresías activas del conjunto, respetando preferencias y permisos.
+Resultado esperado: no hay que depender de un botón especial ni de que el usuario esté mirando la pantalla en ese momento para que el evento quede registrado.
+
+
+
+5
+
+Fase 5. Validar y desplegar por etapas
+- Probar primero con las cuentas de prueba existentes, sin exponer sus datos en registros públicos.
+- Validar permisos, filas en la base de datos, entrega push, badges y navegación al recurso.
+- Ejecutar pruebas de regresión para los flujos existentes de portería y paquetes.
+- Desplegar primero en un entorno de prueba o con cambios pequeños y reversibles.
+- Revisar logs de Supabase y errores del navegador antes de habilitarlo para todos los conjuntos.
+Resultado esperado: una matriz de pruebas aprobada y una ruta clara para detectar errores sin tener que adivinar en qué capa están.
+
+
+
+5. Matriz de aceptación: cómo sabremos que funciona
+No daría esta tarea por terminada hasta superar estas pruebas.
+Acción	PWA del residente	WebApp del administrador	Portería
+Publicar comunicado	Push y badge de Comunicados	Registro del evento	No aplica
+Crear una PQR	Confirmación de envío	Push o aviso y badge de PQR	No aplica
+Crear una reserva	Confirmación de envío	Push o aviso y badge de Reservas	Según el flujo de reserva
+Publicar documento o votación	Push y badge del módulo	Registro del evento	No aplica
+Registrar visitante o paquete	Push al apartamento correcto	Aviso si corresponde	Confirmación de registro
+Aprobar o rechazar ingreso	Estado actualizado	Aviso si corresponde	Push o aviso del cambio
+Marcar una notificación como leída	Baja el contador correspondiente	Baja el contador correspondiente	Según el destinatario
+Para cada prueba comprobaría cuatro cosas por separado: fila creada, destinatario correcto, push entregado y badge actualizado. Así identificamos la capa que falla sin volver a reescribir todo el sistema.
+6. Decisiones de arquitectura
+- No cambiaría ahora los subdominios. Que la PWA del administrador y la WebApp compartan app.soypaic.com no impide las notificaciones. Separarlas implicaría gestionar otro origen y otro ciclo de Service Worker, sin solucionar los errores detectados.
+- No usaría Google Cloud como primer sospechoso. El código y el esquema ya muestran incompatibilidades concretas antes de necesitar investigar la configuración externa. Después validaría que las claves VAPID sean coherentes entre suscripción y envío.
+- Mantendría Resend para correo, separado del canal push. Una notificación interna puede existir sin enviar un correo, y un correo fallido no debe borrar el evento.
+- Verificaría el dominio del administrador general. La URL que compartiste contiene admin.soypaic.comm, que parece un error tipográfico. No afecta por sí mismo el sistema de notificaciones de residentes, pero conviene comprobar el dominio real.
+Mi conclusión
+No empezaría creando otra tabla ni otro Service Worker sin revisar las implementaciones existentes. Ya hay suscripciones push registradas, una tabla central de notificaciones, funciones Edge desplegadas y componentes de badges. El trabajo más importante es unificar el contrato entre base de datos, servicios frontend, backend y Service Workers, corregir la seguridad y después conectar los eventos faltantes.
+El primer cambio técnico debería ser pequeño y verificable: resolver el esquema de notifications, corregir el contrato de envío y validar un único flujo completo, por ejemplo una PQR creada por un residente que genere el aviso en la WebApp y actualice su badge. Cuando eso pase de forma consistente, se replica el patrón en los demás módulos. No tocaría todavía los seis módulos simultáneamente ni desplegaría una reescritura masiva en producción.

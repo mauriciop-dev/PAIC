@@ -10,6 +10,7 @@ interface BottomNavProps {
   onSettingsClick: (tab?: SettingsTab) => void;
   onHelpClick: () => void;
   onStartTour: () => void;
+  badges?: Record<string, number>;
 }
 
 interface NavItem {
@@ -54,6 +55,7 @@ const BottomNav: React.FC<BottomNavProps> = ({
   onSettingsClick,
   onHelpClick,
   onStartTour,
+  badges = {},
 }) => {
   const [expanded, setExpanded] = useState(false);
   const swipeStartY = React.useRef<number | null>(null);
@@ -109,18 +111,26 @@ const BottomNav: React.FC<BottomNavProps> = ({
           <div className="grid grid-cols-4 gap-2 mb-4">
             {secondaryTabs.map((item) => {
               const isActive = isActiveTab(item.id);
+              const badgeCount = badges[item.id] || badges[tabMap[item.id]] || 0;
               return (
                 <button
                   key={item.id}
                   onClick={() => handleTabPress(item.id)}
-                  className={`flex flex-col items-center justify-center gap-1.5 min-w-0 min-h-[68px] rounded-2xl py-2.5 transition-all ${
+                  className={`flex flex-col items-center justify-center gap-1.5 min-w-0 min-h-[68px] rounded-2xl py-2.5 transition-all relative ${
                     isActive ? 'text-blue-600 bg-blue-50 font-semibold shadow-sm' : 'text-slate-600 hover:bg-slate-50'
                   }`}
                 >
-                  <Icon
-                    name={item.icon}
-                    className={`w-6 h-6 ${isActive ? 'text-blue-600' : 'text-slate-500'}`}
-                  />
+                  <div className="relative">
+                    <Icon
+                      name={item.icon}
+                      className={`w-6 h-6 ${isActive ? 'text-blue-600' : 'text-slate-500'}`}
+                    />
+                    {badgeCount > 0 && (
+                      <span className="absolute -top-1 -right-2 min-w-[16px] h-4 flex items-center justify-center text-[9px] bg-red-600 text-white font-bold rounded-full px-1 shadow-xs">
+                        {badgeCount > 99 ? '99+' : badgeCount}
+                      </span>
+                    )}
+                  </div>
                   <span className="text-[11px] text-center leading-tight">
                     {item.label}
                   </span>
@@ -156,6 +166,7 @@ const BottomNav: React.FC<BottomNavProps> = ({
         >
           {primaryItems.map((item) => {
             const isActive = isActiveTab(item.id);
+            const badgeCount = badges[item.id] || badges[tabMap[item.id]] || 0;
             return (
               <button
                 key={item.id}
@@ -166,10 +177,17 @@ const BottomNav: React.FC<BottomNavProps> = ({
                     : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
-                <Icon
-                  name={item.icon}
-                  className={`w-6 h-6 ${isActive ? 'text-blue-600' : 'text-gray-500'}`}
-                />
+                <div className="relative">
+                  <Icon
+                    name={item.icon}
+                    className={`w-6 h-6 ${isActive ? 'text-blue-600' : 'text-gray-500'}`}
+                  />
+                  {badgeCount > 0 && (
+                    <span className="absolute -top-1 -right-2 min-w-[16px] h-4 flex items-center justify-center text-[9px] bg-red-600 text-white font-bold rounded-full px-1 shadow-xs">
+                      {badgeCount > 99 ? '99+' : badgeCount}
+                    </span>
+                  )}
+                </div>
                 <span className={`text-[11px] font-medium ${isActive ? 'text-blue-600 font-semibold' : 'text-gray-500'}`}>
                   {item.label}
                 </span>

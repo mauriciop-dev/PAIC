@@ -10,11 +10,11 @@
 C:\Users\micnu\OneDrive\PROYECTOS\PAIC          ← Raíz del monorepo
 │
 ├── apps/
-│   ├── webapp/          ← WebApp administración (app.paicai.com.co)
-│   ├── usuarios/        ← PWA Residentes/Copropietarios (usuarios.paicai.com.co) [en desarrollo]
+│   ├── webapp/          ← WebApp administración (app.soypaic.com)
+│   ├── usuarios/        ← PWA Residentes/Copropietarios (usuarios.soypaic.com) [en desarrollo]
 │   │   └── docs/        ← Especificación técnica y documentos de diseño de la PWA
-│   ├── marketing/       ← Página web de marketing (paicai.com.co)
-│   └── docs/            ← Sitio de documentación (docs.paicai.com.co)
+│   ├── marketing/       ← Página web de marketing (soypaic.com)
+│   └── docs/            ← Sitio de documentación (docs.soypaic.com)
 │
 └── packages/
     ├── ui/              ← Componentes UI compartidos
@@ -54,10 +54,10 @@ C:\Users\micnu\OneDrive\PROYECTOS\PAIC          ← Raíz del monorepo
 
 | App | URL | Directorio | Estado |
 |---|---|---|---|
-| **WebApp administración** | https://app.paicai.com.co | `apps/webapp/` | ✅ Activa |
-| **PWA Residentes** | https://usuarios.paicai.com.co | `apps/usuarios/` | 🔄 En desarrollo |
-| **Página de marketing** | https://paicai.com.co | `apps/marketing/` | ✅ Activa |
-| **Documentación** | https://docs.paicai.com.co | `apps/docs/` | ✅ Activa |
+| **WebApp administración** | https://app.soypaic.com | `apps/webapp/` | ✅ Activa |
+| **PWA Residentes** | https://usuarios.soypaic.com | `apps/usuarios/` | 🔄 En desarrollo |
+| **Página de marketing** | https://soypaic.com | `apps/marketing/` | ✅ Activa |
+| **Documentación** | https://docs.soypaic.com | `apps/docs/` | ✅ Activa |
 
 ---
 

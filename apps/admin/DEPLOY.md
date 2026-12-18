@@ -1,6 +1,6 @@
 # PAIC Admin - Deployment Guide
 
-## Despliegue en Vercel: `admin.paicai.com.co`
+## Despliegue en Vercel: `granhermano.soypaic.com`
 
 ### 1. Configuración del Proyecto en Vercel
 
@@ -28,11 +28,11 @@ En Vercel Project Settings → Environment Variables:
 ### 3. Dominio Personalizado
 
 1. En Vercel Project Settings → Domains
-2. Agregar: `admin.paicai.com.co`
+2. Agregar: `granhermano.soypaic.com`
 3. Configurar DNS en proveedor:
    ```
    Type: CNAME
-   Name: admin
+   Name: granhermano
    Value: cname.vercel-dns.com
    TTL: 3600
    ```

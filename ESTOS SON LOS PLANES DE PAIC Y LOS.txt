@@ -8,7 +8,7 @@ Cobro Mensual: $130.000 COP / mes
 Link-mercado-pago-mensual:https://mpago.la/21DuR7Z
 Cobro Anual (15% Desc.): $1.326.000 COP / año (Equivale a $110.500 COP/mes)
 Link-mercado-pago-anual:https://mpago.la/1YcQWGH
-Link-redireccionamiento:https://paicai.com.co/suscripcionaprobada
+Link-redireccionamiento:https://soypaic.com/suscripcionaprobada
 
 🏢🏢 Plan Copropiedad (más popular)
 Capacidad: 81 a 250 apartamentos / unidades.
@@ -16,7 +16,7 @@ Cobro Mensual: $240.000 COP / mes
 Link-mercado-pago-mensual:https://mpago.la/2XfeqEQ
 Cobro Anual (15% Desc.): $2.448.000 COP / año (Equivale a $204.000 COP/mes)
 Link-mercado-pago-anual:https://mpago.la/1Y6fA8p
-Link-redireccionamiento:https://paicai.com.co/suscripcionaprobada
+Link-redireccionamiento:https://soypaic.com/suscripcionaprobada
 
 🏙️ Plan Megaproyecto
 Capacidad: 251 a 550 apartamentos / unidades.
@@ -24,7 +24,7 @@ Cobro Mensual: $380.000 COP / mes
 Link-mercado-pago-mensual:https://mpago.la/12egePm
 Cobro Anual (15% Desc.): $3.876.000 COP / año (Equivale a $323.000 COP/mes)
 Link-mercado-pago-anual:https://mpago.la/14W5giX
-Link-redireccionamiento:https://paicai.com.co/suscripcionaprobada
+Link-redireccionamiento:https://soypaic.com/suscripcionaprobada
 
 Plan Copropiedad (más popular) mes
 

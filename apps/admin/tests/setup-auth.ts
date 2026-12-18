@@ -2,7 +2,7 @@ import { chromium, type Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const SUPERADMIN_EMAIL = process.env.SUPERADMIN_EMAIL || 'superadmin@paicai.com.co';
+const SUPERADMIN_EMAIL = process.env.SUPERADMIN_EMAIL || 'superadmin@soypaic.com';
 const SUPERADMIN_PASSWORD = process.env.SUPERADMIN_PASSWORD || 'testpassword123';
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3003';
 const AUTH_FILE = path.join(__dirname, '.auth', 'superadmin.json');

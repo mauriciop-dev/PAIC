@@ -8,7 +8,7 @@
 
 ## 1. Resumen ejecutivo
 
-Seshat es la plataforma maestra de administración de PAIC, accesible únicamente en el subdominio `seshat.paicai.com.co` para el correo `hmauricio.pineda@gmail.com`. Centraliza: KPIs de negocio (Panel), gestión de marketing (Marketing), mesa de ayuda interna (Técnico) y dos agentes de IA que monitorean y automatizan (Agentes).
+Seshat es la plataforma maestra de administración de PAIC, accesible únicamente en el subdominio `granhermano.soypaic.com` para el correo `hmauricio.pineda@gmail.com`. Centraliza: KPIs de negocio (Panel), gestión de marketing (Marketing), mesa de ayuda interna (Técnico) y dos agentes de IA que monitorean y automatizan (Agentes).
 
 Se implementa **en el mismo repositorio y la misma aplicación** que PAIC (React 19 + Vite + Supabase + Vercel), bajo la ruta `/seshat`, con un *gate* de acceso. Reutiliza la infraestructura existente: auth de Google, `supabase/functions/send-email` (Resend), Mercado Pago, GA4 y la API de Gemini.
 
@@ -25,7 +25,7 @@ Se implementa **en el mismo repositorio y la misma aplicación** que PAIC (React
 | Analítica | GA4 (`G-XHW9CWKTYY`, `services/analytics.ts`) |
 | IA | Gemini vía `@google/genai` (`services/geminiService.ts`) |
 | Deploy | Vercel (carpeta `.vercel`) |
-| Dominios | `paicai.com.co`, `app.paicai.com.co`, nuevo `seshat.paicai.com.co` |
+| Dominios | `soypaic.com`, `app.soypaic.com`, nuevo `granhermano.soypaic.com` |
 
 Schema existente relevante (`supabase/schema.sql`): `conjuntos`, `user_profiles` (rol `trial|subscriber|internal|admin`, `trial_expires_at`), `residents`, `account_status`, `providers`, `internal_staff`, `users`, `user_roles`, `common_areas`, `reservations`, `due_dates`, `tasks`, `expenses`, `incomes`, `access_points`, `visitor_logs`, `package_logs`, `chatbot_interactions`, `chat_messages`.
 
@@ -39,8 +39,8 @@ Ya existe `SuperAdminDashboard.tsx` con KPIs parciales (total conjuntos, residen
                     ┌─────────────────────────────────────────┐
                     │  Vercel  (misma app, mismas rutas)      │
                     │                                         │
-  paicai.com.co ───▶│  /seshat ──▶ SeshatGate ──▶ SeshatApp    │
-  app.paicai.com.co│     │  (email allowlist + noindex)      │
+  soypaic.com ───▶│  /seshat ──▶ SeshatGate ──▶ SeshatApp    │
+  app.soypaic.com│     │  (email allowlist + noindex)      │
                     │     ▼                                   │
                     │  SeshatApp                             │
                     │  ├ Panel     (KPIs agregados)          │
@@ -67,8 +67,8 @@ Ya existe `SuperAdminDashboard.tsx` con KPIs parciales (total conjuntos, residen
 
 ## 4. Acceso, dominios y seguridad
 
-### 4.1 Subdominio `seshat.paicai.com.co`
-- Apuntar el subdominio al proyecto de Vercel (Vercel → Domain, `seshat.paicai.com.co`).
+### 4.1 Subdominio `granhermano.soypaic.com`
+- Apuntar el subdominio al proyecto de Vercel (Vercel → Domain, `granhermano.soypaic.com`).
 - En la app, la ruta `/seshat` se resuelve como ruta cliente (SPA). Al mismo dominio llegan `/` (landing) y `/seshat`.
 
 ### 4.2 No-index (obligatorio, doble capa)
@@ -307,7 +307,7 @@ Métricas de negocio recomendadas (adicionales al documento): **MRR/ARR, churn y
 - **Envío manual (Submódulo Emails):** vincular `email_lists` con un archivo de Google Sheets exportado como CSV (o subido a Storage). UI: seleccionar plantilla (`email_templates`), vista previa, y envío masivo personalizado.
 - **Personalización:** la plantilla usa `{{conjunto}}`; se sustituye por cada fila.
 - **Flujo de envío:** `send-email` (existente) o nueva edge function `marketing-send` que itera destinatarios con límite de tasa (p. ej. 1 por 200 ms) y registra en `email_sends`.
-- **Unsubscribe:** cada correo incluye enlace `https://seshat.paicai.com.co/api/unsubscribe?e=<token>`; el handler desactiva la lista. *Requisito legal (CAN-SPAM) y de salud del dominio en Resend.*
+- **Unsubscribe:** cada correo incluye enlace `https://granhermano.soypaic.com/api/unsubscribe?e=<token>`; el handler desactiva la lista. *Requisito legal (CAN-SPAM) y de salud del dominio en Resend.*
 - **Tracking:** activar webhooks de Resend (opened/clicked/bounced) → `seshat-webhook` que actualiza `email_sends`. Dashboard de métricas (tasa de apertura/rebote).
 
 ### 7.2 Campaña drip (prueba de 14 días)
@@ -321,7 +321,7 @@ El documento define: bienvenida (día 1), configurar PAIC (día 1), videos (día
 - **Mejoras recomendadas:** recordatorio "tu prueba vence en X días" (días 10–12) y correo post-vencimiento "tus datos están guardados, reactiva tu plan".
 
 ### 7.3 Estadísticas de redes (attribution)
-- Todas las publicaciones generan links con **UTM**: `utm_source=linkedin|facebook`, `utm_medium=social`, `utm_campaign=<campaign>`, apuntando a `https://paicai.com.co/?<utm>` y `https://app.paicai.com.co/?<utm>`.
+- Todas las publicaciones generan links con **UTM**: `utm_source=linkedin|facebook`, `utm_medium=social`, `utm_campaign=<campaign>`, apuntando a `https://soypaic.com/?<utm>` y `https://app.soypaic.com/?<utm>`.
 - `analytics.trackUTM()` ya lee `utm_source` (GA4). Se **persiste first-touch UTM** en `user_profiles` al registrarse.
 - Panel de estadísticas: clics por publicación (GA4 / datos de `post_clicks`), conversiones a demo/prueba (join `user_profiles.utm_campaign` con `subscriptions` y `usage_events(event='demo_use')`).
 
@@ -397,7 +397,7 @@ Convenciones: mismo patrón CORS y manejo de errores que `send-email/index.ts`.
 ## 12. Fases de implementación
 
 **Fase 0 — Infraestructura**
-Dominio `seshat.paicai.com.co`, `vercel.json` (noindex), `robots.txt`, `SeshatGate`, `seshat-gate`, allowlist, `audit_logs`.
+Dominio `granhermano.soypaic.com`, `vercel.json` (noindex), `robots.txt`, `SeshatGate`, `seshat-gate`, allowlist, `audit_logs`.
 
 **Fase 1 — Panel**
 Migraciones (§5.2), instrumentación `usage_events`, `seshat-panel`, `PanelView`. Migrar/evolucionar `SuperAdminDashboard`.

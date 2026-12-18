@@ -70,7 +70,7 @@ Deno.serve(async (request) => {
       return json({ error: 'No tienes permiso para seleccionar un plan para esta copropiedad.' }, 403);
     }
 
-    const baseUrl = Deno.env.get('PAIC_APP_URL') || 'https://app.paicai.com.co';
+    const baseUrl = Deno.env.get('PAIC_APP_URL') || 'https://app.soypaic.com';
     const parsedBaseUrl = new URL(baseUrl);
     if (parsedBaseUrl.protocol !== 'https:' && parsedBaseUrl.hostname !== 'localhost') {
       return json({ error: 'La URL de retorno de PAIC no está configurada de forma segura.' }, 500);

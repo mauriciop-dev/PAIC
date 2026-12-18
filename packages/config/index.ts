@@ -2,11 +2,12 @@
 
 // Dominios
 export const DOMAINS = {
-  webapp: 'app.paicai.com.co',
-  marketing: 'paicai.com.co',
-  usuarios: 'usuarios.paicai.com.co',
-  docs: 'docs.paicai.com.co',
-  seshat: 'seshat.paicai.com.co',
+  webapp: 'app.soypaic.com',
+  marketing: 'soypaic.com',
+  usuarios: 'usuarios.soypaic.com',
+  docs: 'docs.soypaic.com',
+  granhermano: 'granhermano.soypaic.com',
+  wpadmin: 'wpadmin.soypaic.com',
 } as const;
 
 // URLs base
@@ -15,7 +16,8 @@ export const BASE_URLS = {
   marketing: `https://${DOMAINS.marketing}`,
   usuarios: `https://${DOMAINS.usuarios}`,
   docs: `https://${DOMAINS.docs}`,
-  seshat: `https://${DOMAINS.seshat}`,
+  granhermano: `https://${DOMAINS.granhermano}`,
+  wpadmin: `https://${DOMAINS.wpadmin}`,
 } as const;
 
 // Rutas de la WebApp
@@ -78,8 +80,8 @@ export const RESEND_CONFIG = {
   replyTo: 'contacto@aiprodig.com',
 } as const;
 
-// Configuración de Seshat
-export const SESHAT_CONFIG = {
+// Configuración de Gran Hermano
+export const GRANHERMANO_CONFIG = {
   allowedEmails: ['hmauricio.pineda@gmail.com'],
   noindex: true,
 } as const;

@@ -1,10 +1,10 @@
 PAIC Seshat
 
-Esta es la plataforma maestra que administrará PAIC https://paicai.com.co u https://app.paicai.com.co y se ingresara desde el subdominio https://seshat.paicai.com.co
+Esta es la plataforma maestra que administrará PAIC https://soypaic.com u https://app.soypaic.com y se ingresara desde el subdominio https://seshat.soypaic.com
 
-https://seshat.paicai.com.co no se indexara a buscadores ni inteligencias artificiales.
+https://seshat.soypaic.com no se indexara a buscadores ni inteligencias artificiales.
 
-https://seshat.paicai.com.co usara la seguridad de registro implementada en la plataforma PAIC, para entrar con la cuenta de google. Pero únicamente podrá acceder con el correo hmauricio.pineda@gmail.com
+https://seshat.soypaic.com usara la seguridad de registro implementada en la plataforma PAIC, para entrar con la cuenta de google. Pero únicamente podrá acceder con el correo hmauricio.pineda@gmail.com
 
 Con seshat se administrará todo PAIC y tendrá las siguientes secciones:
 
@@ -30,7 +30,7 @@ En esta sección gestionaremos el marketing para leads. tendremos submodulos par
 
 Submódulo Publicaciones: Tenemos pagina de PAIC en LinkedIn y Facebook, asi que desde allí podremos enviar publicaciones a estos perfiles con foto generada por IA.
 
-Submódulo estadísticas redes: Tambien podremos ver cuantos clics y cuantas personas llegaron de las publicaciones a https://paicai.com.co y cuantos llegaron a https://app.paicai.com.co y cuantos de estos usan el demo o la prueba de 14 días.
+Submódulo estadísticas redes: Tambien podremos ver cuantos clics y cuantas personas llegaron de las publicaciones a https://soypaic.com y cuantos llegaron a https://app.soypaic.com y cuantos de estos usan el demo o la prueba de 14 días.
 
 Submódulo emails: vincular archivo de google sheet. envió de emails con formato html a los email de google sheet.
 

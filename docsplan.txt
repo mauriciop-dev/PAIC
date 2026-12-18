@@ -166,7 +166,7 @@ Haciendo clic sobre tu foto y nombre de usuario en la barra superior, desplegar�
 ¿Cómo proceder ahora?
 Instalación: Puedes crear un repositorio en tu GitHub llamado paic-docs y configurar Mintlify o Nextra.
 
-Despliegue: Al conectarlo a tu cuenta de Vercel, se compilará automáticamente bajo un subdominio profesional como docs.paicai.com.co.
+Despliegue: Al conectarlo a tu cuenta de Vercel, se compilará automáticamente bajo un subdominio profesional como docs.soypaic.com.
 
 ¡Tienes un SaaS sumamente robusto y estructurado entre manos, Mauricio! ¿Quieres que preparemos el archivo de configuración JSON que piden estas plataformas para armar el menú de navegación izquierdo?
 
@@ -196,7 +196,7 @@ JSON
   "topbarLinks": [
     {
       "name": "Ir a la App",
-      "url": "https://app.paicai.com.co/"
+      "url": "https://app.soypaic.com/"
     }
   ],
   "navigation": [
@@ -259,6 +259,6 @@ Crea un nuevo repositorio en tu GitHub (por ejemplo, paic-docs) y sube estos arc
 
 Entra a mintlify.com, inicia sesión con tu GitHub y selecciona el repositorio.
 
-¡Listo! Te generará un sitio web con diseño profesional. Ya luego desde tu proveedor de dominios puedes apuntar un subdominio como docs.paicai.com.co hacia la URL que te entregue la plataforma.
+¡Listo! Te generará un sitio web con diseño profesional. Ya luego desde tu proveedor de dominios puedes apuntar un subdominio como docs.soypaic.com hacia la URL que te entregue la plataforma.
 
 Con esto dejas el empaque de la documentación al mismo nivel de ingeniería que el backend y frontend de tu app. ¿Te parece clara la estructura o necesitas ajustar algún nombre del menú?

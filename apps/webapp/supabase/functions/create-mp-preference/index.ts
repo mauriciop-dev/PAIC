@@ -27,7 +27,7 @@ serve(async (req) => {
       );
     }
 
-    const successRedirectUrl = req.headers.get('origin') || 'https://app.paicai.com.co';
+    const successRedirectUrl = req.headers.get('origin') || 'https://app.soypaic.com';
 
     const preferencePayload = {
       items: [{

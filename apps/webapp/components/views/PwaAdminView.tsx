@@ -10,6 +10,8 @@ import {
 } from '../../utils/googleDriveLinks';
 import { openGoogleDrivePicker } from '../../utils/googleDrivePicker';
 import CommunicationRecipientModal, { RecipientSelection } from '../CommunicationRecipientModal';
+import { useNotifications } from '../../hooks/useNotifications';
+import { sendNotification } from '../../services/notificationService';
 
 type Section = 'Comunicados' | 'Estado de cuenta' | 'Portería' | 'Reservas' | 'PQRs' | 'Documentos' | 'Votaciones' | 'Directorio' | 'Configuración';
 const sections: Array<{ id: Section; icon: string }> = [
@@ -19,12 +21,14 @@ const sections: Array<{ id: Section; icon: string }> = [
 export default function PwaAdminView({ userProfile, conjuntoInfo }: { userProfile: UserProfile; conjuntoInfo: ConjuntoInfo }) {
     const [active, setActive] = useState<Section>('Comunicados');
     const [notification, setNotification] = useState<string | null>(null);
-    const [reservaCount, setReservaCount] = useState(0);
-    const [pqrCount, setPqrCount] = useState(0);
-    const [documentoCount, setDocumentoCount] = useState(0);
-    const [votacionCount, setVotacionCount] = useState(0);
-    const [directorioCount, setDirectorioCount] = useState(0);
     const { addToast } = useToast();
+
+    // Hook centralizado de notificaciones con persistencia en Supabase
+    const { unreadCounts, markModuleAsRead } = useNotifications(
+        conjuntoInfo.id,
+        userProfile.id,
+        'admin'
+    );
 
     // Show toast when notification changes
     useEffect(() => {
@@ -34,135 +38,44 @@ export default function PwaAdminView({ userProfile, conjuntoInfo }: { userProfil
         }
     }, [notification, addToast]);
 
-    // Real-time subscriptions for new items
+    const handleSectionSelect = (section: Section) => {
+        setActive(section);
+        switch (section) {
+            case 'Comunicados': void markModuleAsRead('comunicado'); break;
+            case 'Portería': void markModuleAsRead('porteria'); break;
+            case 'Reservas': void markModuleAsRead('reserva'); break;
+            case 'PQRs': void markModuleAsRead('pqr'); break;
+            case 'Documentos': void markModuleAsRead('documento'); break;
+            case 'Votaciones': void markModuleAsRead('votacion'); break;
+            case 'Directorio': void markModuleAsRead('directorio'); break;
+        }
+    };
+
+    // Al abrir una sección activa, marcar sus notificaciones como leídas
     useEffect(() => {
-        // Subscribe to new reservations in real-time
-        const reservationSubscription = supabase
-            .channel(`new-reservations-${conjuntoInfo.id}`)
-            .on(
-                'postgres_changes',
-                { 
-                    event: 'INSERT', 
-                    schema: 'public', 
-                    table: 'pwa_reservations',
-                    filter: `conjunto_id=eq.${conjuntoInfo.id}`
-                },
-                (payload) => {
-                    const newReservation = payload.new;
-                    // Show toast notification for new reservation
-                    setNotification(`Nueva reserva solicitada: ${newReservation.area_name || 'Área común'} para el apartamento ${newReservation.apartment}`);
-                    // Increment reservation badge count
-                    setReservaCount(prev => prev + 1);
-                }
-            )
-            .subscribe();
-        
-        // Subscribe to new PQRs in real-time
-        const pqrSubscription = supabase
-            .channel(`new-pqrs-${conjuntoInfo.id}`)
-            .on(
-                'postgres_changes',
-                { 
-                    event: 'INSERT', 
-                    schema: 'public', 
-                    table: 'pwa_pqrs',
-                    filter: `conjunto_id=eq.${conjuntoInfo.id}`
-                },
-                (payload) => {
-                    const newPqr = payload.new;
-                    // Show toast notification for new PQR
-                    setNotification(`Nueva PQR recibida: ${newPqr.title || 'Solicitud'} de tipo ${newPqr.type || 'PQR'} del apartamento ${newPqr.apartment}`);
-                    // Increment PQR badge count
-                    setPqrCount(prev => prev + 1);
-                }
-            )
-            .subscribe();
-        
-        // Subscribe to new documents in real-time
-        const documentoSubscription = supabase
-            .channel(`new-documentos-${conjuntoInfo.id}`)
-            .on(
-                'postgres_changes',
-                { 
-                    event: 'INSERT', 
-                    schema: 'public', 
-                    table: 'pwa_documents',
-                    filter: `conjunto_id=eq.${conjuntoInfo.id}`
-                },
-                (payload) => {
-                    const newDocumento = payload.new;
-                    // Show toast notification for new document
-                    setNotification(`Nuevo documento disponible: ${newDocumento.name}`);
-                    // Increment documento badge count
-                    setDocumentoCount(prev => prev + 1);
-                }
-            )
-            .subscribe();
-        
-        // Subscribe to new votaciones in real-time
-        const votacionSubscription = supabase
-            .channel(`new-votaciones-${conjuntoInfo.id}`)
-            .on(
-                'postgres_changes',
-                { 
-                    event: 'INSERT', 
-                    schema: 'public', 
-                    table: 'pwa_votes',
-                    filter: `conjunto_id=eq.${conjuntoInfo.id}`
-                },
-                (payload) => {
-                    const newVotacion = payload.new;
-                    // Show toast notification for new votación
-                    setNotification(`Nueva votación publicada: ${newVotacion.title}`);
-                    // Increment votacion badge count
-                    setVotacionCount(prev => prev + 1);
-                }
-            )
-            .subscribe();
-        
-        // Subscribe to new directorio items in real-time
-        const directorioSubscription = supabase
-            .channel(`new-directorio-${conjuntoInfo.id}`)
-            .on(
-                'postgres_changes',
-                { 
-                    event: 'INSERT', 
-                    schema: 'public', 
-                    table: 'pwa_directories',
-                    filter: `conjunto_id=eq.${conjuntoInfo.id}`
-                },
-                (payload) => {
-                    const newDirectorio = payload.new;
-                    // Show toast notification for new directorio item
-                    setNotification(`Nuevo contacto agregado: ${newDirectorio.entity_name}`);
-                    // Increment directorio badge count
-                    setDirectorioCount(prev => prev + 1);
-                }
-            )
-            .subscribe();
-        
-        return () => {
-            supabase.removeChannel(reservationSubscription);
-            supabase.removeChannel(pqrSubscription);
-            supabase.removeChannel(documentoSubscription);
-            supabase.removeChannel(votacionSubscription);
-            supabase.removeChannel(directorioSubscription);
-        };
-    }, [conjuntoInfo.id, setNotification, addToast]);
+        if (active === 'Comunicados') void markModuleAsRead('comunicado');
+        else if (active === 'Portería') void markModuleAsRead('porteria');
+        else if (active === 'Reservas') void markModuleAsRead('reserva');
+        else if (active === 'PQRs') void markModuleAsRead('pqr');
+        else if (active === 'Documentos') void markModuleAsRead('documento');
+        else if (active === 'Votaciones') void markModuleAsRead('votacion');
+        else if (active === 'Directorio') void markModuleAsRead('directorio');
+    }, [active, markModuleAsRead]);
 
     return (
         <div className="space-y-5">
             <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
                 <div className="flex min-w-max gap-1 p-2" role="tablist" aria-label="Submódulos PWA">
                     {sections.map(s => {
-                        // Get the count for this section
                         let count = 0;
                         switch (s.id) {
-                            case 'Reservas': count = reservaCount; break;
-                            case 'PQRs': count = pqrCount; break;
-                            case 'Documentos': count = documentoCount; break;
-                            case 'Votaciones': count = votacionCount; break;
-                            case 'Directorio': count = directorioCount; break;
+                            case 'Comunicados': count = unreadCounts.comunicado || 0; break;
+                            case 'Portería': count = (unreadCounts.porteria || 0) + (unreadCounts.visitante || 0) + (unreadCounts.paquete || 0); break;
+                            case 'Reservas': count = unreadCounts.reserva || 0; break;
+                            case 'PQRs': count = unreadCounts.pqr || 0; break;
+                            case 'Documentos': count = unreadCounts.documento || 0; break;
+                            case 'Votaciones': count = unreadCounts.votacion || 0; break;
+                            case 'Directorio': count = unreadCounts.directorio || 0; break;
                             default: count = 0;
                         }
                           
@@ -171,14 +84,14 @@ export default function PwaAdminView({ userProfile, conjuntoInfo }: { userProfil
                                 key={s.id} 
                                 role="tab" 
                                 aria-selected={active === s.id} 
-                                onClick={() => setActive(s.id)}
+                                onClick={() => handleSectionSelect(s.id)}
                                 className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${active === s.id ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-600 hover:bg-blue-50 hover:text-blue-700'}`}
                             >
                                 <Icon name={s.icon} className="h-4 w-4"/>
                                 {s.id}
                                 {count > 0 && (
-                                    <span className="ml-1 text-xs bg-red-600 text-white rounded-full px-2 py-0.5">
-                                        {count}
+                                    <span className="ml-1 text-xs bg-red-600 text-white rounded-full px-2 py-0.5 font-bold shadow-xs">
+                                        {count > 99 ? '99+' : count}
                                     </span>
                                 )}
                             </button>
@@ -222,7 +135,7 @@ async function signedAdminAttachment(path: string | null) {
 
 function AccessInvite({ conjuntoId }: { conjuntoId: string }) { 
     const [copied, setCopied] = useState(false); 
-    const url = `https://usuarios.paicai.com.co/?registro=1&conjunto=${encodeURIComponent(conjuntoId)}`; 
+    const url = `https://usuarios.soypaic.com/?registro=1&conjunto=${encodeURIComponent(conjuntoId)}`; 
     const qr = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&data=${encodeURIComponent(url)}`; 
     const copy = async () => { 
         await navigator.clipboard.writeText(url); 
@@ -381,6 +294,17 @@ if (scheduleMode !== 'now') {
             }).select('id').single();
             if (result.error) throw result.error;
             const comunicadoId = result.data?.id;
+            if (!scheduled && comunicadoId) {
+                void sendNotification({
+                    conjuntoId,
+                    tipo: 'comunicado',
+                    destinatarioRol: 'resident',
+                    titulo: title,
+                    cuerpo: body,
+                    referenciaRecurso: comunicadoId,
+                    url: `/comunicados/${comunicadoId}`
+                });
+            }
             const pushResult = !scheduled ? await notifyPwaResidents({ 
                 conjuntoId, 
                 title: title, 
@@ -541,7 +465,21 @@ function Reservations({ conjuntoId, userId }: { conjuntoId:string; userId:string
             supabase.removeChannel(reservationSubscription);
         };
     }, [conjuntoId, userId, setNotification, addToast]); 
-    const update=async(row:any,status:string)=>{await supabase.from('pwa_reservations').update({status,reviewed_by:userId,reviewed_at:new Date().toISOString()}).eq('id',row.id);void notifyPwaResidents({conjuntoId,userIds:[row.user_id],title:`Reserva ${status}`,body:`Tu reserva de ${row.area_name} está ${status}.`, type: 'reserva', id: row.id, url: `/reservas/${row.id}`});void load()}; 
+    const update=async(row:any,status:string)=>{
+        await supabase.from('pwa_reservations').update({status,reviewed_by:userId,reviewed_at:new Date().toISOString()}).eq('id',row.id);
+        void sendNotification({
+            conjuntoId,
+            userId: row.user_id,
+            destinatarioRol: 'resident',
+            tipo: 'reserva',
+            titulo: `Reserva ${status}`,
+            cuerpo: `Tu reserva de ${row.area_name} está ${status}.`,
+            referenciaRecurso: row.id,
+            url: `/reservas/${row.id}`
+        });
+        void notifyPwaResidents({conjuntoId,userIds:[row.user_id],title:`Reserva ${status}`,body:`Tu reserva de ${row.area_name} está ${status}.`, type: 'reserva', id: row.id, url: `/reservas/${row.id}`});
+        void load();
+    }; 
     const visible=rows.filter(r=>!date||r.reservation_date===date); 
     // TEMPORARILY COMMENT OUT RESERVATIONS MAP TO TEST
     // return <Card className="p-5"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Solicitudes de reserva</h2><div className="flex gap-2"><input className="rounded border p-2 text-sm" type="date" value={date} onChange={e=>setDate(e.target.value)}/><Button variant="outline" onClick={()=>setCalendar(!calendar)}>{calendar?'Ocultar calendario':'Ver calendario'}</Button></div></div>{calendar&&<div className="mt-4 rounded border bg-blue-50 p-4"><h3 className="font-semibold">Calendario unificado</h3><p className="mt-1 text-xs text-gray-600">Incluye reservas de la PWA y registros existentes de la WebApp.</p><div className="mt-3 space-y-2">{legacy.map(r=><div className="rounded bg-white p-2 text-sm" key={`legacy-${r.id}`}>WebApp · {r.event||'Reserva'} · {r.time||''} · {r.user||''}</div>)}{rows.map(r=><div className="rounded bg-white p-2 text-sm" key={`pwa-${r.id}`}>PWA · {r.reservation_date} · {r.area_name} · {r.start_time}-{r.end_time} · {r.status}</div>)}{!legacy.length&&!rows.length&&<p className="text-sm text-gray-500">No hay reservas registradas.</p>}</div></div>}<div className="mt-3 space-y-2">{/* visible.map(r=><div className="flex flex-wrap justify-between-gap-3 rounded border p-3" key={r.id}><div><b>{r.area_name} · Apto. {r.apartment}</b><p className="text-sm">{r.reservation_date} · {r.start_time} - {r.end_time}</p><a className="text-sm text-blue-600 underline" href={r.payment_proof_url} target="_blank" rel="noreferrer">Ver comprobante</a>{r.status==='pendiente'&&<Button variant="outline" onClick={()=>void supabase.from('pwa_reservations').update({status:'en_revision'}).eq('id',row.id)} /></div></div>)}</div></Card>;

@@ -20,8 +20,8 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Notificaciones WebApp Admin ↔ PWA Usuarios', () => {
-  const ADMIN_URL = process.env.PAIC_ADMIN_URL || 'https://app.paicai.com.co';
-  const PWA_URL = process.env.PAIC_PWA_URL || 'https://usuarios.paicai.com.co';
+  const ADMIN_URL = process.env.PAIC_ADMIN_URL || 'https://app.soypaic.com';
+  const PWA_URL = process.env.PAIC_PWA_URL || 'https://usuarios.soypaic.com';
   const CONJUNTO_ID = process.env.PAIC_TEST_CONJUNTO_ID || 'conjunto-prueba-001';
   const ADMIN_EMAIL = process.env.PAIC_ADMIN_EMAIL || 'admin@prueba.com.co';
   const ADMIN_PASSWORD = process.env.PAIC_ADMIN_PASSWORD || 'TestPassword123';

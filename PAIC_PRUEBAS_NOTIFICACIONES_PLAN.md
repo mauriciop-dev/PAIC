@@ -84,8 +84,8 @@ pnpm --filter webapp test -- useNotifications
 
 ```bash
 # Configurar variables de entorno primero
-export PAIC_ADMIN_URL="https://app.paicai.com.co"
-export PAIC_PWA_URL="https://usuarios.paicai.com.co"
+export PAIC_ADMIN_URL="https://app.soypaic.com"
+export PAIC_PWA_URL="https://usuarios.soypaic.com"
 export PAIC_TEST_CONJUNTO_ID="tu-conjunto-de-prueba"
 export PAIC_ADMIN_EMAIL="admin@prueba.com.co"
 export PAIC_ADMIN_PASSWORD="TuPassword123"

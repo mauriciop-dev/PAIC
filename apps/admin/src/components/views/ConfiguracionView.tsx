@@ -73,7 +73,7 @@ export function ConfiguracionView() {
   const [mpKey, setMpKey] = useState('APP_USR-************************');
   const [smtpHost, setSmtpHost] = useState('smtp.sendgrid.net');
   const [smtpPort, setSmtpPort] = useState('587');
-  const [fromEmail, setFromEmail] = useState('noreply@paicai.com.co');
+  const [fromEmail, setFromEmail] = useState('noreply@soypaic.com');
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [allowRegistration, setAllowRegistration] = useState(true);
   const [maxFileSize, setMaxFileSize] = useState('10');
@@ -258,7 +258,7 @@ export function ConfiguracionView() {
         { label: 'Puerto', type: 'number', value: smtpPort, onChange: setSmtpPort, placeholder: '587' },
         { label: 'Usuario', type: 'text', value: 'apikey', onChange: () => {}, placeholder: 'apikey' },
         { label: 'Contraseña', type: 'password', value: '************************', onChange: () => {}, placeholder: '••••••••' },
-        { label: 'Email Remitente', type: 'email', value: fromEmail, onChange: setFromEmail, placeholder: 'noreply@paicai.com.co' },
+        { label: 'Email Remitente', type: 'email', value: fromEmail, onChange: setFromEmail, placeholder: 'noreply@soypaic.com' },
       ]
     },
     {

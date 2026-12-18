@@ -79,7 +79,7 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: 'https://admin.paicai.com.co/auth/callback',
+        redirectTo: 'https://granhermano.soypaic.com/auth/callback',
       },
     });
     if (error) return { error: new Error(error.message) };

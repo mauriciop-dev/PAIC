@@ -318,7 +318,7 @@ Donde actualmente se hace:
 ```typescript
 // ANTICO (usando Resend)
 await resend.sendEmail({
-  from: 'PAIC <notificaciones@paicai.com.co>',
+  from: 'PAIC <notificaciones@soypaic.com>',
   to: [destinatarios],
   subject: asunto,
   html: contenido
@@ -1047,7 +1047,7 @@ import webpush from 'web-push';
 import { supabase } from './supabaseClient';
 
 webpush.setVapidDetails(
-  'mailto:soporte@paicai.com.co',
+  'mailto:soporte@soypaic.com',
   process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
   process.env.VAPID_PRIVATE_KEY!
 );
@@ -1115,7 +1115,7 @@ Donde actualmente haya:
 ```typescript
 // ANTICO
 await resend.sendEmail({
-  from: 'PAIC <notificaciones@paicai.com.co>',
+  from: 'PAIC <notificaciones@soypaic.com>',
   to: destinatarios,
   subject: asunto,
   html: contenido

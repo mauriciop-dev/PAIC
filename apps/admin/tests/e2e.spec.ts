@@ -34,7 +34,7 @@ test.describe('SuperAdmin Login', () => {
     // This test requires a valid superadmin user in the system
     // In CI, this would use a test user created via Supabase Auth Admin API
     
-    const superAdminEmail = process.env.SUPERADMIN_EMAIL || 'superadmin@paicai.com.co';
+    const superAdminEmail = process.env.SUPERADMIN_EMAIL || 'superadmin@soypaic.com';
     const superAdminPassword = process.env.SUPERADMIN_PASSWORD || 'testpassword123';
     
     await page.goto('/');

@@ -1,7 +1,7 @@
 # Especificación Técnica y Directrices para la IA: Arquitectura de Accesos y Onboarding PWA en PAIC
 
 ## 1. Contexto del Proyecto y Objetivo
-En la Plataforma de Administración Inteligente de Copropiedades (**PAIC**), se requiere desacoplar el acceso de administradores/personal interno del acceso para usuarios residentes/propietarios en la **PWA de Residentes** (`https://usuarios.paicai.com.co`).
+En la Plataforma de Administración Inteligente de Copropiedades (**PAIC**), se requiere desacoplar el acceso de administradores/personal interno del acceso para usuarios residentes/propietarios en la **PWA de Residentes** (`https://usuarios.soypaic.com`).
 
 Actualmente, el flujo de autenticación redirige a los usuarios residentes al login administrativo, lo cual genera confusión visual (pestañas de Personal Interno, botón de Demo) y riesgos de asignación errónea de roles en la base de datos. 
 
@@ -18,7 +18,7 @@ El objetivo principal es implementar un **flujo de acceso directo, limpio y pre-
    * **Componentes:** Pestañas de cambio de rol ("Soy Administrador" / "Soy Personal Interno"), botón "Probar Demo Gratis", OAuth con Google y Auth tradicional.
 
 2. **Portal PWA de Residentes:**
-   * **Dominio/Ruta:** `https://usuarios.paicai.com.co` (`/login` o `/app`).
+   * **Dominio/Ruta:** `https://usuarios.soypaic.com` (`/login` o `/app`).
    * **Audiencia:** Residentes, Propietarios y Arrendatarios.
    * **Diseño UX:** Interfaz minimalista y sin distracciones.
    * **Componentes:** Un único mensaje de bienvenida (*"Ingresa a tu conjunto"*), botón destacado **"Continuar con Google"** y/o Magic Link. **Queda estrictamente prohibido incluir elementos administrativos o demos en esta vista.**
@@ -43,7 +43,7 @@ En lugar de duplicar vistas o submódulos, la gestión del acceso PWA se integra
 * **Asunto:** Invitación a la PWA de [Nombre del Conjunto] - PAIC
 * **Contenido:**
   * Bienvenida personalizada con el nombre del residente y número de apartamento.
-  * Botón CTA destacado: `https://usuarios.paicai.com.co/?conjunto={id_conjunto}&email={correo_residente}`
+  * Botón CTA destacado: `https://usuarios.soypaic.com/?conjunto={id_conjunto}&email={correo_residente}`
   * Instrucciones breves para instalar la PWA ("Agregar a la pantalla de inicio").
 
 ### 3.3. Experiencia del Residente al Abrir el Enlace
@@ -61,7 +61,7 @@ En lugar de duplicar vistas o submódulos, la gestión del acceso PWA se integra
 El apartado **PWA residentes > Configuración** se mantiene con una doble función:
 
 1. **Enlace / QR General:**
-   * URL genérica (`https://usuarios.paicai.com.co/?registro=1&conjunto={id_conjunto}`) para carteleras o grupos de WhatsApp.
+   * URL genérica (`https://usuarios.soypaic.com/?registro=1&conjunto={id_conjunto}`) para carteleras o grupos de WhatsApp.
    * Los registros realizados por esta vía pasan a la sección de **"Solicitudes de acceso"** para aprobación manual del administrador.
 2. **Control de Accesos:**
    * Muestra métricas rápidas (Total Residentes, Activos en PWA, Pendientes).

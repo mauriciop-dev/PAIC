@@ -8,7 +8,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: process.env.PAIC_ADMIN_URL || 'https://app.paicai.com.co',
+    baseURL: process.env.PAIC_ADMIN_URL || 'https://app.soypaic.com',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

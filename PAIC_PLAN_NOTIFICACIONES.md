@@ -9,8 +9,8 @@ Estado: PARCIAL (tienes notificaciones de paquete/portería funcionando; faltan 
 
 | Capa | Qué pasa | Por qué falla / está parcial |
 |------|----------|------------------------------|
-| **WebApp Admin** (app.paicai.com.co) | Tienes `notifyPwaResidents` en `PwaAdminView` y canales Realtime (`package-notifications`) | Solo se dispara en comunicados y paquetes; **no hay llamada equivalente** para reservas, PQR, documentos, votaciones, directorio |
-| **PWA Usuarios** (usuarios.paicai.com.co) | Recibe las que sí llegan | No hay `service-worker` de push o falta suscripción por usuario (verifica `navigator.serviceWorker.register`) |
+| **WebApp Admin** (app.soypaic.com) | Tienes `notifyPwaResidents` en `PwaAdminView` y canales Realtime (`package-notifications`) | Solo se dispara en comunicados y paquetes; **no hay llamada equivalente** para reservas, PQR, documentos, votaciones, directorio |
+| **PWA Usuarios** (usuarios.soypaic.com) | Recibe las que sí llegan | No hay `service-worker` de push o falta suscripción por usuario (verifica `navigator.serviceWorker.register`) |
 | **Badges / Badges en iconos** | Algunos módulos muestran números (Dashboard, Kiosk) | **No hay un componente unificado** de badge de módulo; cada vista cuenta por su cuenta |
 | **Portería** (Porter / Kiosco) | Hay push a residente cuando cambia estado (KioskSecurityView) | Funciona para paquetes; **falta el push al administrador** cuando el residente aprueba ingreso |
 | **DB / Realtime** | Supabase (`vgmwlzhlpehuvfkgqzja`) | Probablemente no tienes una tabla `notifications` central; usas canales de realtime aislados |
@@ -63,7 +63,7 @@ create index idx_notifications_conjunto_unread on notifications(conjunto_id, lei
 5. En cada tarjeta/icono del módulo WPA Residentes, envolver con `<ModuleBadge tipo="reserva">`.
 
 ### Fase C — PWA push (1 día)
-6. Verificar que `usuarios.paicai.com.co` registre `service-worker.js` con `PushSubscription`.
+6. Verificar que `usuarios.soypaic.com` registre `service-worker.js` con `PushSubscription`.
 7. Si falta: agregar `navigator.serviceWorker.register('/sw.js')` + `push` event listener en `sw.js`.
 
 ### Fase D — Portería (0.5 día)
@@ -94,7 +94,7 @@ Crea un componente React ModuleBadge que reciba prop tipo y lea de Supabase la c
 
 ### PROMPT 4 — PWA push (si no llega al celular)
 ```
-En apps/webapp o usuarios.paicai.com.co, verifica que haya un service-worker registrado. Si no existe, crea public/sw.js que escuche push y muestre notificación. En la app principal, agrega el registro de service worker cuando el usuario acepte notificaciones. Usa la API de Notificaciones nativa (Notification.requestPermission) como fallback si Push no funciona.
+En apps/webapp o usuarios.soypaic.com, verifica que haya un service-worker registrado. Si no existe, crea public/sw.js que escuche push y muestre notificación. En la app principal, agrega el registro de service worker cuando el usuario acepte notificaciones. Usa la API de Notificaciones nativa (Notification.requestPermission) como fallback si Push no funciona.
 ```
 
 ### PROMPT 5 — Portería notificaciones a residentes
@@ -111,7 +111,7 @@ En el mismo flujo de portería, cuando un residente aprueba el ingreso del visit
 
 ## 5. CHECKLIST RÁPIDA PARA TÚ (antes de pedir al asistente)
 
-- [ ] ¿Ya tienes `service-worker.js` registrado en `usuarios.paicai.com.co`? (prueba en el celular con DevTools remoto)
+- [ ] ¿Ya tienes `service-worker.js` registrado en `usuarios.soypaic.com`? (prueba en el celular con DevTools remoto)
 - [ ] ¿Ya existe la tabla `notifications` en Supabase? (revisa el dashboard)
 - [ ] ¿El componente `notifyPwaResidents` ya está en `PwaAdminView`? (sí, según tu grep)
 - [ ] ¿Cada módulo guarda datos con `await supabase.from('...').insert()`? (necesitas agregar la línea de notificación justo después de cada `await`)
@@ -122,7 +122,7 @@ Si marcas los 4, los 6 prompts anteriores hacen el resto sin tocar arquitectura.
 
 ## 6. NOTA SOBRE SUBDOMINIO PARA PWA ADMIN
 
-Dijiste que la PWA del admin está en `app.paicai.com.co`. Si quieres separarla, crea `app.paicai.com.co/pwa` o asigna `admin.paicai.com.co` (ya lo usas para el admin general). **No es requisito para las notificaciones**, pero si quieres, agrega el subdominio en Vercel + DNS antes de la Fase C.
+Dijiste que la PWA del admin está en `app.soypaic.com`. Si quieres separarla, crea `app.soypaic.com/pwa` o asigna `admin.soypaic.com` (ya lo usas para el admin general). **No es requisito para las notificaciones**, pero si quieres, agrega el subdominio en Vercel + DNS antes de la Fase C.
 
 ---
 

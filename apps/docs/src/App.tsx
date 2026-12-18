@@ -129,7 +129,7 @@ function DocsLayout() {
 
             <div className="p-4 border-t border-gray-100">
               <Link
-                to="https://app.paicai.com.co"
+                to="https://app.soypaic.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700"
@@ -225,7 +225,7 @@ function HomePage() {
           o contacta a soporte en <a href="mailto:contacto@aiprodig.com" className="text-blue-600 hover:underline">contacto@aiprodig.com</a>.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Button variant="primary" onClick={() => window.open('https://app.paicai.com.co', '_blank')}>
+          <Button variant="primary" onClick={() => window.open('https://app.soypaic.com', '_blank')}>
             <Icon name="send" className="w-4 h-4" /> Abrir PAIC
           </Button>
           <Button variant="outline" onClick={() => window.open('https://wa.me/573144897092', '_blank')}>
@@ -320,7 +320,7 @@ function DocsApp() {
 
             <div className="p-4 border-t border-gray-100">
               <Link
-                to="https://app.paicai.com.co"
+                to="https://app.soypaic.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700"

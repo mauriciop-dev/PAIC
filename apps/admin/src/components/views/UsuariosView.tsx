@@ -4,7 +4,7 @@ import { Icon } from '@paic/ui';
 import { UsuarioPlataforma } from '../../types';
 
 const mockUsuarios: UsuarioPlataforma[] = [
-  { id: '1', email: 'super@paicai.com.co', nombre: 'Super Admin PAIC', rol: 'superadmin', conjuntos: ['all'], ultimoAcceso: '2024-12-19T10:30:00Z', estado: 'activo', createdAt: '2023-01-15' },
+  { id: '1', email: 'super@soypaic.com', nombre: 'Super Admin PAIC', rol: 'superadmin', conjuntos: ['all'], ultimoAcceso: '2024-12-19T10:30:00Z', estado: 'activo', createdAt: '2023-01-15' },
   { id: '2', email: 'admin@elprado.com', nombre: 'Carlos Mendoza', rol: 'admin_conjunto', conjuntos: ['el-prado'], ultimoAcceso: '2024-12-19T09:15:00Z', estado: 'activo', createdAt: '2024-01-15' },
   { id: '3', email: 'gerencia@torresnorte.com', nombre: 'Ana Torres', rol: 'admin_conjunto', conjuntos: ['torres-norte'], ultimoAcceso: '2024-12-18T16:45:00Z', estado: 'activo', createdAt: '2023-11-20' },
   { id: '4', email: 'residente@ejemplo.com', nombre: 'Juan Pérez', rol: 'residente', conjuntos: ['el-prado'], ultimoAcceso: '2024-12-19T08:00:00Z', estado: 'activo', createdAt: '2024-02-10' },
